@@ -59,54 +59,96 @@ These are numerically integrated using the **Runge-Kutta 4th order (RK4)** metho
 
 Matrix systems that arise in the process are solved using **QR decomposition**, as provided by **Apache Commons Math 3.6.1** (only for method 2).
 
+## 🧮 Mathematical Derivation
+
+This project simulates a double pendulum using equations derived from **Lagrangian mechanics**. The system consists of two point masses connected by massless rods under the influence of gravity.
+
+The **Lagrangian** is defined as:
+
+L = T - V
+
+where `T` is kinetic energy and `V` is potential energy. Applying the **Euler-Lagrange equations** results in a system of nonlinear second-order differential equations.
+
+### Variables
+
+- θ₁, θ₂: Angular positions  
+- ω₁, ω₂: Angular velocities  
+- l₁, l₂: Rod lengths  
+- m₁, m₂: Masses  
+- Δ = θ₁ − θ₂: Angular difference  
+- g: Acceleration due to gravity  
+
+### System of Equations
+
+θ₁′  = ω₁
+
+ω₁′  = [ m₂·l₁·ω₁²·sin(Δ)·cos(Δ)  
+         + m₂·g·sin(θ₂)·cos(Δ)  
+         + m₂·l₂·ω₂²·sin(Δ)  
+         − (m₁ + m₂)·g·sin(θ₁) ]  
+         /  
+         [ (m₁ + m₂)·l₁ − m₂·l₁·cos²(Δ) ]
+
+θ₂′  = ω₂
+
+ω₂′  = [ −m₂·l₂·ω₂²·sin(Δ)·cos(Δ)  
+         + (m₁ + m₂)(g·sin(θ₁)·cos(Δ) − l₁·ω₁²·sin(Δ))  
+         − g·sin(θ₂) ]  
+         /  
+         [ (m₁ + m₂)·l₂ − m₂·l₂·cos²(Δ) ]
+
+These equations are numerically integrated using the **Runge-Kutta 4th Order (RK4)** method, adapted for four variables using four sets of four `k` variables.
+
+In **Method 2**, systems of equations arising during Lyapunov exponent computation are solved using **QR decomposition** via **Apache Commons Math 3.6.1**.
+
 ## 📈 Lyapunov Exponent: Mathematical Definition
 
-Mathematically, the Lyapunov exponent is defined through the assumption that  
-two trajectories starting infinitesimally close in the same system will diverge over time ("Lyapunov Exponent", 2024):
+Mathematically, the Lyapunov exponent describes how quickly nearby trajectories diverge over time ("Lyapunov Exponent", 2024):
 
 δ(x₀ + ε)(t) − δ(x₀)(t) ≈ ε · e^(λt)
 
 Where:
 
-- **δ(t)**: Function that describes the system’s state vector at time t  
-- **x₀**: Initial values of the state vector (multi-dimensional)  
-- **ε**: Infinitesimally small perturbation vector (multi-dimensional)  
-- **λ**: Lyapunov exponent (s⁻¹)  
-- **t**: Time (s)
+- δ(t): State vector function at time `t`  
+- x₀: Initial state vector  
+- ε: Small perturbation vector  
+- λ: Lyapunov exponent (s⁻¹)  
+- t: Time (s)
 
 ---
 
 ### Step 1: Divide both sides by ε
 
 [δ(x₀ + ε)(t) − δ(x₀)(t)] / ε ≈ e^(λt)
+
 ---
 
 ### Step 2: Take the natural logarithm and divide by t
 
 (1 / t) · ln( [δ(x₀ + ε)(t) − δ(x₀)(t)] / ε ) ≈ λ
+
 ---
 
 ### Step 3: Take limits as ε → 0 and t → ∞
 
 λ = lim(t→∞) lim(ε→0) (1 / t) · ln( [δ(x₀ + ε)(t) − δ(x₀)(t)] / ε )
 
-The expression inside the logarithm approaches the derivative of the state vector at time t.  
-This means:
+The expression inside the logarithm becomes the derivative of the state vector at time `t`:
 
 λ = lim(t→∞) (1 / t) · ln( δ̇(x(t)) )
 
-Because x(t) evolves based on previous states, i.e. `x(t) = δ(x(t−1))`, by the chain rule we multiply successive derivatives:
+Because `x(t)` depends on its prior state, the total derivative chain is:
 
 λ = lim(t→∞) (1 / t) · ln( δ̇(x(t)) × δ̇(x(t−1)) × … )
 
-Using the logarithmic identity `ln(a × b × c ...) = ln(a) + ln(b) + ln(c) + ...`, we arrive at the **formal definition**:
+Using log properties:
 
-λ = lim(t→∞) (1 / t) · Σ ln( δ̇(x(i)) ) for i = 1 to t
+λ = lim(t→∞) (1 / t) · Σ ln( δ̇(x(i)) )  for i = 1 to t
 
-This λ value represents the **average exponential rate of divergence** of two nearby trajectories in the system. A **positive λ** indicates chaos.
+This λ value represents the **average exponential rate of divergence** of nearby trajectories. A **positive λ** indicates chaos.
 
-For the sake of ease of computation (method 1), the system is approximated using 4 1-d maps. For method 2, qr decomposition is used to correctly calculate the derivatives of the lyapunov exponents
-
+> ℹ️ In Method 1, the system is approximated using four 1D maps.  
+> In Method 2, QR decomposition is used to compute accurate Lyapunov exponents.
 
 
 
