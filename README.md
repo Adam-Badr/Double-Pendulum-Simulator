@@ -3,9 +3,6 @@
 ## About
 This is a double pendulum simulator that accepts starting values and system conditions (e.g. masses of the pendulums), and numerically integrates both angles and angular velocities for a given duration. The program also can calculate lyapunov exponents, to quantify the chaos of the system. 
 
-## Derivations of the mathematics
-📘 Full derivation available in [docs/Derivation.docx](docs/Derivation.docx)
-
 ## Contents
 - `Main.java`: Contains the main method. Edit the paramater variables of the DOUBLEPENDULUMSIM constructor to create a custom double pendulum simulator. Can customise both     lengths, both masses, the timestep, both starting angles, both starting angular velocities. 
 
@@ -20,6 +17,97 @@ This is a double pendulum simulator that accepts starting values and system cond
 This project uses Apache Commons Math, licensed under the Apache License, Version 2.0. See the LICENSE file for details.
 
 🚫 This code is proprietary and confidential. Do not distribute or publish without explicit permission. This is currently being used as official IBO coursework for MAY 2025, so it is ESSENTIAL that this is not shared anywhere else.
+
+## Derivation of the mathematics
+
+This project simulates a double pendulum using equations derived via **Lagrangian mechanics**. The system consists of two point masses connected by massless rods under the influence of gravity. The kinetic and potential energy expressions are used to construct the Lagrangian:
+
+\[
+L = T - V
+\]
+
+Using the **Euler-Lagrange equations**, the system is reduced to a set of nonlinear, second-order ODEs. 
+
+Let:
+- θ₁, θ₂ = angular positions
+- ω₁, ω₂ = angular velocities
+- l₁, l₂ = rod lengths
+- m₁, m₂ = masses
+- Δ = θ₁ − θ₂
+- g = gravitational acceleration
+
+Then the system is governed by:
+
+θ₁′ = ω₁
+
+ω₁′ = [ m₂·l₁·ω₁²·sin(Δ)·cos(Δ)
++ m₂·g·sin(θ₂)·cos(Δ)
++ m₂·l₂·ω₂²·sin(Δ)
+− (m₁ + m₂)·g·sin(θ₁) ]
+/
+[ (m₁ + m₂)·l₁ − m₂·l₁·cos²(Δ) ]
+
+θ₂′ = ω₂
+
+ω₂′ = [ −m₂·l₂·ω₂²·sin(Δ)·cos(Δ)
++ (m₁ + m₂)(g·sin(θ₁)·cos(Δ) − l₁·ω₁²·sin(Δ))
+− g·sin(θ₂) ]
+/
+[ (m₁ + m₂)·l₂ − m₂·l₂·cos²(Δ) ]
+
+These are numerically integrated using the **Runge-Kutta 4th order (RK4)** method, modified to fit 4 variables using 4 sets of 4 k variables.
+
+Matrix systems that arise in the process are solved using **QR decomposition**, as provided by **Apache Commons Math 3.6.1** (only for method 2).
+
+## 📈 Lyapunov Exponent: Mathematical Definition
+
+Mathematically, the Lyapunov exponent is defined through the assumption that  
+two trajectories starting infinitesimally close in the same system will diverge over time ("Lyapunov Exponent", 2024):
+
+δ(x₀ + ε)(t) − δ(x₀)(t) ≈ ε · e^(λt)
+
+Where:
+
+- **δ(t)**: Function that describes the system’s state vector at time t  
+- **x₀**: Initial values of the state vector (multi-dimensional)  
+- **ε**: Infinitesimally small perturbation vector (multi-dimensional)  
+- **λ**: Lyapunov exponent (s⁻¹)  
+- **t**: Time (s)
+
+---
+
+### Step 1: Divide both sides by ε
+
+[δ(x₀ + ε)(t) − δ(x₀)(t)] / ε ≈ e^(λt)
+---
+
+### Step 2: Take the natural logarithm and divide by t
+
+(1 / t) · ln( [δ(x₀ + ε)(t) − δ(x₀)(t)] / ε ) ≈ λ
+---
+
+### Step 3: Take limits as ε → 0 and t → ∞
+
+λ = lim(t→∞) lim(ε→0) (1 / t) · ln( [δ(x₀ + ε)(t) − δ(x₀)(t)] / ε )
+
+The expression inside the logarithm approaches the derivative of the state vector at time t.  
+This means:
+
+λ = lim(t→∞) (1 / t) · ln( δ̇(x(t)) )
+
+Because x(t) evolves based on previous states, i.e. `x(t) = δ(x(t−1))`, by the chain rule we multiply successive derivatives:
+
+λ = lim(t→∞) (1 / t) · ln( δ̇(x(t)) × δ̇(x(t−1)) × … )
+
+Using the logarithmic identity `ln(a × b × c ...) = ln(a) + ln(b) + ln(c) + ...`, we arrive at the **formal definition**:
+
+λ = lim(t→∞) (1 / t) · Σ ln( δ̇(x(i)) ) for i = 1 to t
+
+This λ value represents the **average exponential rate of divergence** of two nearby trajectories in the system. A **positive λ** indicates chaos.
+
+For the sake of ease of computation (method 1), the system is approximated using 4 1-d maps. For method 2, qr decomposition is used to correctly calculate the derivatives of the lyapunov exponents
+
+
 
 
 
