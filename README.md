@@ -18,47 +18,6 @@ This project uses Apache Commons Math, licensed under the Apache License, Versio
 
 🚫 This code is proprietary and confidential. Do not distribute or publish without explicit permission. This is currently being used as official IBO coursework for MAY 2025, so it is ESSENTIAL that this is not shared anywhere else.
 
-## Derivation of the mathematics
-
-This project simulates a double pendulum using equations derived via **Lagrangian mechanics**. The system consists of two point masses connected by massless rods under the influence of gravity. The kinetic and potential energy expressions are used to construct the Lagrangian:
-
-\[
-L = T - V
-\]
-
-Using the **Euler-Lagrange equations**, the system is reduced to a set of nonlinear, second-order ODEs. 
-
-Let:
-- θ₁, θ₂ = angular positions
-- ω₁, ω₂ = angular velocities
-- l₁, l₂ = rod lengths
-- m₁, m₂ = masses
-- Δ = θ₁ − θ₂
-- g = gravitational acceleration
-
-Then the system is governed by:
-
-θ₁′ = ω₁
-
-ω₁′ = [ m₂·l₁·ω₁²·sin(Δ)·cos(Δ)
-+ m₂·g·sin(θ₂)·cos(Δ)
-+ m₂·l₂·ω₂²·sin(Δ)
-− (m₁ + m₂)·g·sin(θ₁) ]
-/
-[ (m₁ + m₂)·l₁ − m₂·l₁·cos²(Δ) ]
-
-θ₂′ = ω₂
-
-ω₂′ = [ −m₂·l₂·ω₂²·sin(Δ)·cos(Δ)
-+ (m₁ + m₂)(g·sin(θ₁)·cos(Δ) − l₁·ω₁²·sin(Δ))
-− g·sin(θ₂) ]
-/
-[ (m₁ + m₂)·l₂ − m₂·l₂·cos²(Δ) ]
-
-These are numerically integrated using the **Runge-Kutta 4th order (RK4)** method, modified to fit 4 variables using 4 sets of 4 k variables.
-
-Matrix systems that arise in the process are solved using **QR decomposition**, as provided by **Apache Commons Math 3.6.1** (only for method 2).
-
 ## 🧮 Mathematical Derivation
 
 This project simulates a double pendulum using equations derived from **Lagrangian mechanics**. The system consists of two point masses connected by massless rods under the influence of gravity.
