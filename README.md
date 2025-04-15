@@ -62,13 +62,13 @@ The **Lyapunov exponent** (λ) quantifies the **average exponential rate of dive
 
 [δ(x₀ + ε)(t) − δ(x₀)(t)] / ε ≈ e^(λt)
 
-### Step 2: Take logarithms on both sides and divide by t
+### Step 2: Take logarithms on both sides and divide by t. Take the limit as epsilon(the amount of peturbation) approaches 0
 
-(1 / t) · ln( [δ(t)] / ε ) ≈ λ
+lim (ε → 0)(1 / t) · ln( [[δ(x₀ + ε)(t) − δ(x₀)(t)] / ε] ) ≈ λ
 
-### Step 3: Take limits as epsilon(the amount of peturbation) approaches 0 and t approaches ∞
+### Step 3: Notice the argument of the logarithm is the derivative of the state function. Take the limit as t approaches ∞
 
-λ = lim (t → ∞) lim (ε → 0) (1 / t) · ln( δ(t) / ε )
+λ = lim (t → ∞) (1 / t) · ln( δ(t))
 
 Alternatively, by using the chain rule on the state vector function
 
@@ -86,7 +86,7 @@ Where λ > 0 indicates chaos. Most stable systems are expected to have a lyapuno
 
 ---
 
-## ⚙️ Dependencies
+##  Dependencies
 
 - Java 8+
 - [Apache Commons Math 3.6.1](https://commons.apache.org/proper/commons-math/)
