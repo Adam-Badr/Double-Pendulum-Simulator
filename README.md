@@ -68,7 +68,7 @@ lim (ε → 0)(1 / t) · ln( [[δ(x₀ + ε)(t) − δ(x₀)(t)] / ε] ) ≈ λ
 
 ### Step 3: Notice the argument of the logarithm is the derivative of the state function. Take the limit as t approaches ∞
 
-λ = lim (t → ∞) (1 / t) · ln( δ(t))
+λ = lim (t → ∞) (1 / t) · ln( δ̇(t))
 
 Alternatively, by using the chain rule on the state vector function
 
