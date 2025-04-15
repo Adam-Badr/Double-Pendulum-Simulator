@@ -29,78 +29,52 @@ The project showcases how **applied mathematics**, **numerical analysis**, and *
 
 This project simulates a double pendulum system—two point masses suspended on massless rods, under gravity. The Lagrangian is given by:
 
-\[
-L = T - V
-\]
+**L = T - V**
 
 Where:
-- \( T \) is the **kinetic energy**
-- \( V \) is the **potential energy**
+- *T* is the kinetic energy
+- *V* is the potential energy
 
-Applying the **Euler-Lagrange** equations yields a system of **nonlinear second-order differential equations**. The dynamic variables are:
+Applying the **Euler-Lagrange equations** results in a system of **nonlinear second-order differential equations**. The key variables are:
 
-- \( \theta_1, \theta_2 \): angular positions  
-- \( \omega_1 = \dot{\theta}_1, \omega_2 = \dot{\theta}_2 \): angular velocities  
-- \( m_1, m_2 \): masses  
-- \( l_1, l_2 \): rod lengths  
-- \( g \): gravitational acceleration  
-- \( \Delta = \theta_1 - \theta_2 \)
+- θ₁, θ₂: angular positions  
+- ω₁ = dθ₁/dt, ω₂ = dθ₂/dt: angular velocities  
+- m₁, m₂: masses  
+- l₁, l₂: rod lengths  
+- g: gravitational acceleration  
+- Δ = θ₁ − θ₂
 
 ###  System of Equations
 
-\[
-\theta_1' = \omega_1
-\]
+![Double Pendulum Simulation](images/equations.png)
 
-\[
-\omega_1' = \frac{ m_2 l_1 \omega_1^2 \sin(\Delta) \cos(\Delta) + m_2 g \sin(\theta_2) \cos(\Delta) + m_2 l_2 \omega_2^2 \sin(\Delta) - (m_1 + m_2) g \sin(\theta_1) }{ (m_1 + m_2) l_1 - m_2 l_1 \cos^2(\Delta) }
-\]
-
-\[
-\theta_2' = \omega_2
-\]
-
-\[
-\omega_2' = \frac{ -m_2 l_2 \omega_2^2 \sin(\Delta) \cos(\Delta) + (m_1 + m_2)(g \sin(\theta_1) \cos(\Delta) - l_1 \omega_1^2 \sin(\Delta)) - g \sin(\theta_2) }{ (m_1 + m_2) l_2 - m_2 l_2 \cos^2(\Delta) }
-\]
-
-These equations are integrated using the **RK4** method with four sets of four intermediate \( k \)-values to maintain numerical stability.
+These equations are integrated using the **RK4** method adapted to work with four sets of four intermediate \( k \)-values.
 
 ---
 
 ##  Lyapunov Exponent: Mathematical Foundation
 
-The **Lyapunov exponent** \( \lambda \) quantifies the **average exponential rate of divergence** between two nearly identical trajectories:
+The **Lyapunov exponent** (λ) quantifies the **average exponential rate of divergence** between two nearly identical trajectories:
 
-\[
-\delta(x_0 + \varepsilon)(t) - \delta(x_0)(t) \approx \varepsilon \cdot e^{\lambda t}
-\]
+δ(x₀ + ε)(t) − δ(x₀)(t) ≈ ε · e^(λt)
 
-### Step 1: Normalize and Linearize
+### Step 1: divide by epsilon (ε)
 
-\[
-\frac{ \delta(x_0 + \varepsilon)(t) - \delta(x_0)(t) }{ \varepsilon } \approx e^{\lambda t}
-\]
+[δ(x₀ + ε)(t) − δ(x₀)(t)] / ε ≈ e^(λt)
 
-### Step 2: Logarithmic Transformation
+### Step 2: Take logarithms on both sides and divide by t
 
-\[
-\frac{1}{t} \ln\left( \frac{ \delta(t) }{ \varepsilon } \right) \approx \lambda
-\]
+(1 / t) · ln( [δ(t)] / ε ) ≈ λ
 
-### Step 3: Limit Definition
+### Step 3: Take limits as epsilon(the amount of peturbation) approaches 0 and t approaches ∞
 
-\[
-\lambda = \lim_{t \to \infty} \lim_{\varepsilon \to 0} \frac{1}{t} \ln\left( \frac{ \delta(t) }{ \varepsilon } \right)
-\]
+λ = lim (t → ∞) lim (ε → 0) (1 / t) · ln( δ(t) / ε )
 
-Alternatively, by chaining together time-dependent derivatives:
+Alternatively, by using the chain rule on the state vector function
 
-\[
-\lambda = \lim_{t \to \infty} \frac{1}{t} \sum_{i=1}^{t} \ln\left( \left\| \dot{\delta}(x(i)) \right\| \right)
-\]
+λ = lim (t → ∞) (1 / t) · Σ ln(‖δ̇(x(i))‖)   for i = 1 to t
 
-Where \( \delta(t) \) is the evolving perturbation between two trajectories. A **positive** \( \lambda \) indicates **chaos**.
+Where λ > 0 indicates chaos. Most stable systems are expected to have a lyapunov exponent of 0. If the system is on a chaotic attractor, at least one lyapunov exponent is 0 (this is only observed in method 2).
 
 ---
 
