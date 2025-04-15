@@ -1,114 +1,135 @@
 # Lyapunov Exponent Calculator + Double Pendulum Simulator
 
-## About
-This is a double pendulum simulator that accepts starting values and system conditions (e.g. masses of the pendulums), and numerically integrates both angles and angular velocities for a given duration. The program also can calculate lyapunov exponents, to quantify the chaos of the system. 
+> ⚠️ **CONFIDENTIAL:** This project is currently being used as official IBO coursework for MAY 2025. **Do not distribute or publish** without explicit permission.  
+> Developed by **Adam Badr**.
 
-## Contents
-- `Main.java`: Contains the main method. Edit the paramater variables of the DOUBLEPENDULUMSIM constructor to create a custom double pendulum simulator. Can customise both     lengths, both masses, the timestep, both starting angles, both starting angular velocities. 
+---
 
-- `DOUBLEPENDULUMSIM.java`: The class for the double pendulum simulator. Contains an implementation of the Runge-Kutta 4th order numerical integrator for 4 variables.
+##  Overview
 
-- `LyapunovExponent.java`: The class that calculates the lyapunov exponents and prints them. There are two implementations: a theoretical method and a linear algebra method; comment out the method you DON'T want to use, and uncomment the method you WANT to use. 
+This Java-based simulator numerically evolves a **double pendulum system** using equations derived from **Lagrangian mechanics**, and calculates the system’s **Lyapunov exponents**—a measure of chaos—using two distinct methods. It quantifies how sensitive the system is to small changes in initial conditions.
 
-## Dependencies
-- [Apache Commons Math 3.6.1](https://commons.apache.org/proper/commons-math/)
+The project showcases how **applied mathematics**, **numerical analysis**, and **linear algebra** intersect in a computational physics context.
 
-## License
-This project uses Apache Commons Math, licensed under the Apache License, Version 2.0. See the LICENSE file for details.
+---
 
-🚫 This code is proprietary and confidential. Do not distribute or publish without explicit permission. This is currently being used as official IBO coursework for MAY 2025, so it is ESSENTIAL that this is not shared anywhere else.
+##  Contents
 
-## 🧮 Mathematical Derivation
+- `Main.java`: Sets parameters (masses, lengths, initial angles and velocities, timestep) and runs the simulation.
+- `DOUBLEPENDULUMSIM.java`: Simulates the double pendulum using the **Runge-Kutta 4th Order** method (RK4) across four variables.
+- `LyapunovExponent.java`: Calculates the largest Lyapunov exponent using:
+  - Method 1: Finite-difference evolution (approximated)
+  - Method 2: **QR decomposition** (accurate)
 
-This project simulates a double pendulum using equations derived from **Lagrangian mechanics**. The system consists of two point masses connected by massless rods under the influence of gravity.
+---
 
-The **Lagrangian** is defined as:
+##  Mathematical Derivation
 
+###  System Description
+
+This project simulates a double pendulum system—two point masses suspended on massless rods, under gravity. The Lagrangian is given by:
+
+\[
 L = T - V
-
-where `T` is kinetic energy and `V` is potential energy. Applying the **Euler-Lagrange equations** results in a system of nonlinear second-order differential equations.
-
-### Variables
-
-- θ₁, θ₂: Angular positions  
-- ω₁, ω₂: Angular velocities  
-- l₁, l₂: Rod lengths  
-- m₁, m₂: Masses  
-- Δ = θ₁ − θ₂: Angular difference  
-- g: Acceleration due to gravity  
-
-### System of Equations
-
-θ₁′  = ω₁
-
-ω₁′  = [ m₂·l₁·ω₁²·sin(Δ)·cos(Δ)  
-         + m₂·g·sin(θ₂)·cos(Δ)  
-         + m₂·l₂·ω₂²·sin(Δ)  
-         − (m₁ + m₂)·g·sin(θ₁) ]  
-         /  
-         [ (m₁ + m₂)·l₁ − m₂·l₁·cos²(Δ) ]
-
-θ₂′  = ω₂
-
-ω₂′  = [ −m₂·l₂·ω₂²·sin(Δ)·cos(Δ)  
-         + (m₁ + m₂)(g·sin(θ₁)·cos(Δ) − l₁·ω₁²·sin(Δ))  
-         − g·sin(θ₂) ]  
-         /  
-         [ (m₁ + m₂)·l₂ − m₂·l₂·cos²(Δ) ]
-
-These equations are numerically integrated using the **Runge-Kutta 4th Order (RK4)** method, adapted for four variables using four sets of four `k` variables.
-
-In **Method 2**, systems of equations arising during Lyapunov exponent computation are solved using **QR decomposition** via **Apache Commons Math 3.6.1**.
-
-## 📈 Lyapunov Exponent: Mathematical Definition
-
-Mathematically, the Lyapunov exponent describes how quickly nearby trajectories diverge over time ("Lyapunov Exponent", 2024):
-
-δ(x₀ + ε)(t) − δ(x₀)(t) ≈ ε · e^(λt)
+\]
 
 Where:
+- \( T \) is the **kinetic energy**
+- \( V \) is the **potential energy**
 
-- δ(t): State vector function at time `t`  
-- x₀: Initial state vector  
-- ε: Small perturbation vector  
-- λ: Lyapunov exponent (s⁻¹)  
-- t: Time (s)
+Applying the **Euler-Lagrange** equations yields a system of **nonlinear second-order differential equations**. The dynamic variables are:
+
+- \( \theta_1, \theta_2 \): angular positions  
+- \( \omega_1 = \dot{\theta}_1, \omega_2 = \dot{\theta}_2 \): angular velocities  
+- \( m_1, m_2 \): masses  
+- \( l_1, l_2 \): rod lengths  
+- \( g \): gravitational acceleration  
+- \( \Delta = \theta_1 - \theta_2 \)
+
+###  System of Equations
+
+\[
+\theta_1' = \omega_1
+\]
+
+\[
+\omega_1' = \frac{ m_2 l_1 \omega_1^2 \sin(\Delta) \cos(\Delta) + m_2 g \sin(\theta_2) \cos(\Delta) + m_2 l_2 \omega_2^2 \sin(\Delta) - (m_1 + m_2) g \sin(\theta_1) }{ (m_1 + m_2) l_1 - m_2 l_1 \cos^2(\Delta) }
+\]
+
+\[
+\theta_2' = \omega_2
+\]
+
+\[
+\omega_2' = \frac{ -m_2 l_2 \omega_2^2 \sin(\Delta) \cos(\Delta) + (m_1 + m_2)(g \sin(\theta_1) \cos(\Delta) - l_1 \omega_1^2 \sin(\Delta)) - g \sin(\theta_2) }{ (m_1 + m_2) l_2 - m_2 l_2 \cos^2(\Delta) }
+\]
+
+These equations are integrated using the **RK4** method with four sets of four intermediate \( k \)-values to maintain numerical stability.
 
 ---
 
-### Step 1: Divide both sides by ε
+##  Lyapunov Exponent: Mathematical Foundation
 
-[δ(x₀ + ε)(t) − δ(x₀)(t)] / ε ≈ e^(λt)
+The **Lyapunov exponent** \( \lambda \) quantifies the **average exponential rate of divergence** between two nearly identical trajectories:
+
+\[
+\delta(x_0 + \varepsilon)(t) - \delta(x_0)(t) \approx \varepsilon \cdot e^{\lambda t}
+\]
+
+### Step 1: Normalize and Linearize
+
+\[
+\frac{ \delta(x_0 + \varepsilon)(t) - \delta(x_0)(t) }{ \varepsilon } \approx e^{\lambda t}
+\]
+
+### Step 2: Logarithmic Transformation
+
+\[
+\frac{1}{t} \ln\left( \frac{ \delta(t) }{ \varepsilon } \right) \approx \lambda
+\]
+
+### Step 3: Limit Definition
+
+\[
+\lambda = \lim_{t \to \infty} \lim_{\varepsilon \to 0} \frac{1}{t} \ln\left( \frac{ \delta(t) }{ \varepsilon } \right)
+\]
+
+Alternatively, by chaining together time-dependent derivatives:
+
+\[
+\lambda = \lim_{t \to \infty} \frac{1}{t} \sum_{i=1}^{t} \ln\left( \left\| \dot{\delta}(x(i)) \right\| \right)
+\]
+
+Where \( \delta(t) \) is the evolving perturbation between two trajectories. A **positive** \( \lambda \) indicates **chaos**.
 
 ---
 
-### Step 2: Take the natural logarithm and divide by t
+##  Lyapunov Methodologies
 
-(1 / t) · ln( [δ(x₀ + ε)(t) − δ(x₀)(t)] / ε ) ≈ λ
+- **Method 1**: Converting the multivaribale state function vector into 4 one-dimensional maps for easier calculation, but is approximating the real Lyapunov exponents. 
+
+- **Method 2**: Solve multivariable state function derivatives using **QR decomposition** via Apache Commons Math 3.6.1 for higher accuracy.
 
 ---
 
-### Step 3: Take limits as ε → 0 and t → ∞
+## ⚙️ Dependencies
 
-λ = lim(t→∞) lim(ε→0) (1 / t) · ln( [δ(x₀ + ε)(t) − δ(x₀)(t)] / ε )
+- Java 8+
+- [Apache Commons Math 3.6.1](https://commons.apache.org/proper/commons-math/)
 
-The expression inside the logarithm becomes the derivative of the state vector at time `t`:
+---
 
-λ = lim(t→∞) (1 / t) · ln( δ̇(x(t)) )
+##  License
 
-Because `x(t)` depends on its prior state, the total derivative chain is:
+This project includes Apache Commons Math under the **Apache License 2.0**. See `LICENSE` for full terms.
 
-λ = lim(t→∞) (1 / t) · ln( δ̇(x(t)) × δ̇(x(t−1)) × … )
+---
 
-Using log properties:
+##  Relevance
 
-λ = lim(t→∞) (1 / t) · Σ ln( δ̇(x(i)) )  for i = 1 to t
+This project was designed as part of an independent research project, which was additionally utilized for the **International Baccalaureate Diploma Programme (IBDP)**. It reflects both theoretical and computational exploration into deterministic chaos and nonlinear dynamical systems.
 
-This λ value represents the **average exponential rate of divergence** of nearby trajectories. A **positive λ** indicates chaos.
-
-> ℹ️ In Method 1, the system is approximated using four 1D maps.  
-> In Method 2, QR decomposition is used to compute accurate Lyapunov exponents.
-
+---
 
 
 
